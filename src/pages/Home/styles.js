@@ -38,6 +38,36 @@ const styles = StyleSheet.create({
         color: colors.secondary,
         marginBottom: 8,
         fontSize: 14
+    },
+    moedaCard:{
+        flexDirection: "row",
+        flexWrap: 'wrap',
+        marginHorizontal: -4,
+        marginBottom: 16,
+        justifyContent: 'center',
+    },
+    swapButton:{
+        backgroundColor: colors.inputBackground,
+        paddingVertical: 16,
+        paddingHorizontal: 24,
+        borderRadius: 12,
+        marginBottom: 24,
+    },
+    swapButtonText:{
+        color: 'white',
+        textAlign: 'center',
+        fontSize: 18,
+        fontWeight: 600
+    },
+    convertButton:{
+        backgroundColor: colors.primary,
+        paddingVertical: 16,
+        paddingHorizontal: 24,
+        borderRadius: 12,
+        marginBottom: 24,
+    },
+    convertButtonDisabled:{
+        backgroundColor: colors.disabled
     }
 })
 

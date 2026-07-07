@@ -1,4 +1,4 @@
-export const currencies = [
+export const moedas = [
   { code: 'USD', name: 'Dólar Americano', symbol: '$' },
   { code: 'BRL', name: 'Real Brasileiro', symbol: 'R$' },
   { code: 'EUR', name: 'Euro', symbol: '€' },
