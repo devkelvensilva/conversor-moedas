@@ -1,11 +1,21 @@
-import { Text, View } from "react-native";
+import React from "react";
+import { View, Text } from "react-native";
+import { styles } from "./styles"
 
-export function Resultado(){
-    return(
-        <View>
-            <Text>
-                Resultado: R$ 99.92
-            </Text>
-        </View>
-    )
+export function Resultado({ resultado, moedaDestino }) {
+  
+  if (!resultado) {
+    return null; 
+  }
+
+  return (
+    <View style={styles.container}>
+      <Text style={styles.label}>Resultado:</Text>
+      <Text style={styles.valor}>
+        {moedaDestino === "BRL" ? "R$ " : `${moedaDestino} `}
+        {resultado}
+      </Text>
+    </View>
+  );
 }
+

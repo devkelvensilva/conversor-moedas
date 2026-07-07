@@ -13,8 +13,58 @@ import styles from "./styles";
 import { moedas } from "../../constants/moedas";
 import { Input } from "../../components/Input";
 import { Resultado } from "../../components/Resultado";
+import { exchangerateAPI } from "../../services/moedasApi";
+import { useState } from "react";
 
 export default function Home() {
+  const [amount, setAmount] = useState('');
+  const [fromCurrency, setFromCurrency] = useState('USD');
+  const [toCurrency, setToCurrency] = useState('BRL');
+  const [result, setResult] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [exchangeRate, setExchangeRate] = useState(null);
+
+  async function verMoeda() {
+    if (!amount || isNaN(amount)) {
+      Alert.alert("Aviso", "Por favor, digite um valor numérico válido.");
+      return;
+    }
+
+    try {
+      setLoading(true);
+      
+      // Busca as taxas com base na moeda de origem (ex: USD)
+      const dados = await exchangerateAPI(fromCurrency);
+      
+      // Trata a busca em maiúsculas de forma dinâmica
+      const moedaDestino = toCurrency.toUpperCase();
+      const rate = dados.rates[moedaDestino];
+      console.log(rate)
+      if (rate) {
+        setExchangeRate(rate);
+        
+        // Faz o cálculo da conversão
+        const valorConvertido = (parseFloat(amount) * rate).toFixed(2);
+        setResult(valorConvertido);
+      } else {
+        Alert.alert("Erro", "Moeda de destino não encontrada nos dados da API.");
+      }
+
+    } catch (error) {
+      console.log(error);
+      Alert.alert("Erro", "Não foi possível buscar a taxa de câmbio.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  // Função para inverter as moedas selecionadas ao clicar no botão ↑ ↓
+  function inverterMoedas() {
+    const temp = fromCurrency;
+    setFromCurrency(toCurrency);
+    setToCurrency(temp);
+  }
+
   return (
     <KeyboardAvoidingView
       style={styles.container}
@@ -36,7 +86,13 @@ export default function Home() {
 
             <View style={styles.moedaCard}>
               {moedas.map((moeda) => (
-                <Button variant="primary" key={moeda.code} label={moeda.code} />
+                <Button
+                  variant="primary"
+                  key={moeda.code}
+                  label={moeda.code}
+                  onPress={() => setFromCurrency(moeda.code)}
+                  isSelected={fromCurrency === moeda.code} 
+                />
               ))}
             </View>
 
@@ -45,28 +101,41 @@ export default function Home() {
               placeholder="0.00"
               placeholderTextColor="#b7b7ca"
               keyboardType="numeric"
+              value={amount}
+              onChangeText={setAmount} 
             />
 
-            <TouchableOpacity style={styles.swapButton}>
+            <TouchableOpacity style={styles.swapButton} onPress={inverterMoedas}>
               <Text style={styles.swapButtonText}>↑ ↓</Text>
             </TouchableOpacity>
 
             <Text style={styles.label}>Para:</Text>
+
             <View style={styles.moedaCard}>
               {moedas.map((moeda) => (
-                <Button variant="secondary" key={moeda.code} label={moeda.code} />
+                <Button
+                  variant="secondary"
+                  key={moeda.code}
+                  label={moeda.code}
+                  onPress={() => setToCurrency(moeda.code)}   
+                  isSelected={toCurrency === moeda.code}              
+                />
               ))}
             </View>
 
           </View>
 
-          <TouchableOpacity style={styles.convertButton}>
+          <TouchableOpacity 
+            style={styles.convertButton} 
+            onPress={verMoeda}
+            disabled={loading}
+          >
             <Text style={styles.swapButtonText}>
-              Converter
+              {loading ? "A carregar..." : "Converter"}
             </Text>
           </TouchableOpacity>
 
-          <Resultado />
+          <Resultado resultado={result} moedaDestino={toCurrency} />
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
